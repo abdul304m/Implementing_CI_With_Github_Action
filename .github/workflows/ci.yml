@@ -9,38 +9,36 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     strategy:
       matrix:
-        node-version: [12.x, 14.x, 16.x]
-      # optional: keep other jobs running even if one fails
-      fail-fast: false
+        node-version: [12.x, 14.x, 16.x] # runs the job for each Node.js version
 
     steps:
-      # 1) Grab your code
+      # 1. Checkout repo
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v3
 
-      # 2) Install the Node version for this matrix run
+      # 2. Setup Node.js according to the current matrix version
       - name: Setup Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v3
         with:
           node-version: ${{ matrix.node-version }}
 
-      # 3) Cache npm packages (based on your lockfile)
+      # 3. Cache Node modules
       - name: Cache Node Modules
-        uses: actions/cache@v4
+        uses: actions/cache@v3
         with:
           path: ~/.npm
           key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
           restore-keys: |
             ${{ runner.os }}-node-
 
-      # 4) Clean, reproducible install
+      # 4. Install dependencies
       - name: Install dependencies
         run: npm ci
 
-      # 5) Build or test (change as needed)
+      # 5. Run build/test
       - name: Run tests
         run: npm test
-
 

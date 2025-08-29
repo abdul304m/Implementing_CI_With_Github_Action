@@ -1,0 +1,46 @@
+name: CI - Matrix Build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [12.x, 14.x, 16.x]
+      # optional: keep other jobs running even if one fails
+      fail-fast: false
+
+    steps:
+      # 1) Grab your code
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2) Install the Node version for this matrix run
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      # 3) Cache npm packages (based on your lockfile)
+      - name: Cache Node Modules
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node-
+
+      # 4) Clean, reproducible install
+      - name: Install dependencies
+        run: npm ci
+
+      # 5) Build or test (change as needed)
+      - name: Run tests
+        run: npm test
+
+
